@@ -1,0 +1,18 @@
+stages:
+  - test
+
+code-freeze-checker:
+  image: python:3.13-alpine3.23
+  stage: test
+  before_script: |
+    apk add curl
+    
+    for file in config.yml code-freezing.py; do
+      curl "http://gitlab/api/v4/projects/1/repository/files/${file}/raw?ref=main" \
+        -H "Authorization: Bearer ${GITLAB_TOKEN}" > $file
+    done
+    
+    pip install pyyaml
+  script:
+    - |
+      python code-freezing.py
